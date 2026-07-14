@@ -19,6 +19,13 @@ const rest = new REST().setToken(config.token);
 
     await rest.put(route, { body });
     console.log("Slash commands registered successfully.");
+
+    // If we're scoping commands to a single guild, make sure no duplicate
+    // global commands are left over from a previous deployment.
+    if (config.guildId) {
+      await rest.put(Routes.applicationCommands(config.clientId), { body: [] });
+      console.log("Cleared global commands (guild-only mode).");
+    }
   } catch (error) {
     console.error("Failed to register slash commands:", error);
     process.exit(1);

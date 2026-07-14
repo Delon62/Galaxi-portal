@@ -28,4 +28,15 @@ for (const file of fs.readdirSync(eventsDir).filter((f) => f.endsWith(".js"))) {
 
 client.on("error", (error) => console.error("Client error:", error));
 
+// This bot is private to a single server. If it's ever added to another
+// server, leave immediately instead of operating there.
+if (config.guildId) {
+  client.on("guildCreate", async (guild) => {
+    if (guild.id !== config.guildId) {
+      console.warn(`Joined unauthorized server "${guild.name}" (${guild.id}) — leaving.`);
+      await guild.leave().catch((error) => console.error("Failed to leave guild:", error));
+    }
+  });
+}
+
 client.login(config.token);
